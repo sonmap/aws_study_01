@@ -85,6 +85,10 @@ terraform apply
 
 ![03-eks 구성도](images/03-eks.png)
 
+ALB와 파드 사이에는 `web` 서비스(NodePort)가 있습니다. 아래 그림의 위쪽이 이 실습의 방식이고, 아래쪽은 운영에서 많이 쓰는 방식입니다.
+
+![ALB와 서비스 연결 방식](images/03-eks-service.png)
+
 `00-setup`을 먼저 만들어야 합니다. EKS는 만드는 시간이 길어, 1시간 동안 유지되는 전용 역할로 실행합니다.
 
 **1. 클러스터 만들기**
