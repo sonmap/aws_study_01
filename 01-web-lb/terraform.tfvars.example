@@ -1,0 +1,2 @@
+account_id = "111122223333"    # AWS 계정 ID 12자리
+my_ip_cidr = "203.0.113.10/32" # curl https://checkip.amazonaws.com 결과 뒤에 /32

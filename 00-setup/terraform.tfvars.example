@@ -1,0 +1,2 @@
+account_id  = "111122223333"   # AWS 계정 ID 12자리
+alert_email = "me@example.com" # 본인 메일로 변경

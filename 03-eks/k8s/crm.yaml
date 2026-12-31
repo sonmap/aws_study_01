@@ -1,0 +1,94 @@
+# crm 예제 앱: 파드 2개. 어느 파드와 노드가 응답했는지 보여 줌
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crm
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web
+  namespace: crm
+data:
+  # nginx 이미지가 시작할 때 ${POD_NAME} 같은 환경 변수를 실제 값으로 바꿈
+  default.conf.template: |
+    server {
+        listen 8080;
+        keepalive_timeout 0;
+        location / {
+            default_type text/html;
+            add_header Cache-Control no-store;
+            return 200 "<meta charset=utf-8><h1>crm</h1><p>pod: ${POD_NAME}</p><p>node: ${NODE_NAME}</p>\n";
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: crm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: crm
+  template:
+    metadata:
+      labels:
+        app: crm
+    spec:
+      topologySpreadConstraints: # 파드를 노드마다 나눠 배치
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: crm
+      containers:
+        - name: nginx
+          image: public.ecr.aws/nginx/nginx:1.30-alpine
+          ports:
+            - containerPort: 8080
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          volumeMounts:
+            - name: template
+              mountPath: /etc/nginx/templates
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: template
+          configMap:
+            name: web
+---
+# NodePort: Terraform이 만든 ALB가 이 포트로 요청을 보냄
+# type: LoadBalancer는 쓰지 않음. terraform destroy가 지우지 못하는 LB가 남기 때문
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: crm
+spec:
+  type: NodePort
+  selector:
+    app: crm
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30081

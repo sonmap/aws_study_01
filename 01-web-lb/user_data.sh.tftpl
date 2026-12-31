@@ -1,0 +1,10 @@
+#!/bin/bash
+for i in $(seq 1 10); do
+  dnf install -y nginx && break
+  sleep 15
+done
+cat > /usr/share/nginx/html/index.html <<'HTML'
+<!doctype html><meta charset="utf-8"><title>${server}</title>
+<h1>${server}</h1><p>${zone}</p>
+HTML
+systemctl enable --now nginx

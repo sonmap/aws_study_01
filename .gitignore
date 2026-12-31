@@ -1,0 +1,7 @@
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+*.tfplan
+# 계정 ID, 내 IP, 메일 주소가 들어가는 파일은 올리지 않음
+*.tfvars
+crash.log

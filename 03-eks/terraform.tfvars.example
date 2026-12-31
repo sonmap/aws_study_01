@@ -1,0 +1,5 @@
+account_id = "111122223333"    # AWS 계정 ID 12자리
+my_ip_cidr = "203.0.113.10/32" # curl https://checkip.amazonaws.com 결과 뒤에 /32
+
+# 콘솔에서도 파드를 보려면 00-setup의 my_arn 값을 넣고 주석을 해제
+# console_user_arn = "arn:aws:iam::111122223333:user/USER_NAME"

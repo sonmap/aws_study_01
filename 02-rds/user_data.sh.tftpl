@@ -1,0 +1,41 @@
+#!/bin/bash
+for i in $(seq 1 10); do
+  dnf install -y nginx python3-psycopg2 && break
+  sleep 15
+done
+cat > /usr/share/nginx/html/index.html <<'HTML'
+<!doctype html><meta charset="utf-8"><title>${server}</title>
+<h1>${server}</h1><p>${zone}</p>
+<p><a href="/db">DB test page</a></p>
+HTML
+
+# DB 테스트 페이지: nginx의 /db 요청을 파이썬 앱(127.0.0.1:8080)으로 전달
+mkdir -p /opt/db-page
+cat > /opt/db-page/db_page.py <<'PY'
+${app}
+PY
+cat > /etc/systemd/system/db-page.service <<'UNIT'
+[Unit]
+Description=DB test page
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+RuntimeDirectory=db-page
+Environment=SERVER_NAME=${server} SERVER_ZONE=${zone} DB_CONFIG_URL=${config_url} AWS_DEFAULT_REGION=${region} HOME=/run/db-page
+ExecStart=/usr/bin/python3 /opt/db-page/db_page.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+cat > /etc/nginx/default.d/db-page.conf <<'CONF'
+location = /db {
+    proxy_pass http://127.0.0.1:8080;
+}
+CONF
+systemctl daemon-reload
+systemctl enable --now db-page
+systemctl enable --now nginx
