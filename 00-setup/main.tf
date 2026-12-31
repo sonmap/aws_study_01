@@ -12,11 +12,21 @@ terraform {
 variable "account_id" {
   type        = string
   description = "AWS 계정 ID 12자리"
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.account_id))
+    error_message = "terraform.tfvars의 account_id에 숫자 12자리를 넣어 주세요."
+  }
 }
 
 variable "alert_email" {
   type        = string
   description = "예산 알림을 받을 메일 주소"
+
+  validation {
+    condition     = can(regex("^[^@ ]+@[^@ ]+[.][^@ ]+$", var.alert_email))
+    error_message = "terraform.tfvars의 alert_email에 메일 주소를 넣어 주세요."
+  }
 }
 
 provider "aws" {
